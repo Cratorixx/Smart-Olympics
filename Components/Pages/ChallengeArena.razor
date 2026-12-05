@@ -1,0 +1,97 @@
+@page "/arena"
+@inject ISmartOlympicsService OlympicsService
+
+<PageTitle>Challenge Arena — Smart Olympics</PageTitle>
+
+<div class="space-y-8">
+    <header class="space-y-2">
+        <span class="inline-block font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-vintage-coral/15 text-vintage-coralDark border border-vintage-coral/40">
+            Competition Arena
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-vintage-ink">Challenge Arena</h1>
+        <p class="text-vintage-plum max-w-2xl">
+            Select a trivial programming or engineering problem and bury it under the most gloriously bloated architecture imaginable.
+        </p>
+    </header>
+
+    @* Category Filters & Search *@
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+            @foreach (var cat in _categories)
+            {
+                var isSelected = _selectedCategory == cat.Value;
+                <button type="button"
+                        @onclick="() => SelectCategory(cat.Value)"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all @(isSelected ? "bg-vintage-coral text-white shadow-vintage-coral" : "bg-vintage-card text-vintage-plum border border-vintage-border hover:border-vintage-plum")">
+                    @cat.Label
+                </button>
+            }
+        </div>
+
+        <div class="relative w-full lg:w-80">
+            <input type="text"
+                   @bind="_searchTerm"
+                   @bind:event="oninput"
+                   @bind:after="LoadChallengesAsync"
+                   placeholder="Search challenges or constraints..."
+                   class="w-full rounded-xl bg-vintage-card border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm text-vintage-ink placeholder:text-vintage-muted px-4 py-2.5" />
+        </div>
+    </div>
+
+    @* Challenges Grid *@
+    @if (_challenges.Count == 0)
+    {
+        <div class="vintage-card rounded-2xl p-12 text-center space-y-3">
+            <p class="font-bold text-lg text-vintage-ink">No challenges matched your filter.</p>
+            <p class="text-sm text-vintage-plum">Try clearing your search or switching back to All Challenges.</p>
+            <button type="button" @onclick="ResetFilters"
+                    class="px-4 py-2 rounded-xl bg-vintage-plum text-vintage-cream text-xs font-semibold hover:bg-vintage-ink transition-colors">
+                Reset Filters
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @foreach (var challenge in _challenges)
+            {
+                <ChallengeCard Challenge="challenge" ShowConstraint="true" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private ChallengeCategory _selectedCategory = ChallengeCategory.All;
+    private string _searchTerm = string.Empty;
+    private IReadOnlyList<ChallengeItem> _challenges = Array.Empty<ChallengeItem>();
+
+    private static readonly (ChallengeCategory Value, string Label)[] _categories =
+    {
+        (ChallengeCategory.All, "All Challenges"),
+        (ChallengeCategory.DistributedSystems, "Distributed Systems"),
+        (ChallengeCategory.AiMlOverkill, "AI / ML Overkill"),
+        (ChallengeCategory.FrontendMadness, "Frontend Madness"),
+        (ChallengeCategory.HardwareIoT, "Hardware / IoT")
+    };
+
+    protected override async Task OnInitializedAsync() => await LoadChallengesAsync();
+
+    private async Task SelectCategory(ChallengeCategory category)
+    {
+        _selectedCategory = category;
+        await LoadChallengesAsync();
+    }
+
+    private async Task ResetFilters()
+    {
+        _selectedCategory = ChallengeCategory.All;
+        _searchTerm = string.Empty;
+        await LoadChallengesAsync();
+    }
+
+    private async Task LoadChallengesAsync()
+    {
+        _challenges = await OlympicsService.GetChallengesAsync(_selectedCategory, _searchTerm);
+    }
+}
