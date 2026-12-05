@@ -1,0 +1,66 @@
+@page "/hall-of-shame"
+@inject ISmartOlympicsService OlympicsService
+
+<PageTitle>Hall of Shame — Smart Olympics</PageTitle>
+
+<div class="space-y-8">
+    <header class="space-y-2">
+        <span class="inline-block font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-vintage-coral/20 text-vintage-coralDark border border-vintage-coral/50">
+            Disqualification Archive
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-vintage-ink">Hall of Shame</h1>
+        <p class="text-vintage-plum max-w-2xl">
+            Eternal monument to participants who dared write clean, readable, reasonable code — or catastrophically melted their cloud budget before rendering a single character.
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @foreach (var entry in _entries)
+        {
+            <article class="rounded-2xl p-6 bg-vintage-coral/10 border-2 border-vintage-coral/40 shadow-vintage-card flex flex-col justify-between gap-5">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-vintage-coral/20 text-vintage-coralDark border border-vintage-coral/50">
+                            @entry.Badge
+                        </span>
+                        <span class="font-mono text-xs text-vintage-muted">@entry.AuthorHandle</span>
+                    </div>
+
+                    <div>
+                        <div class="font-mono text-[11px] text-vintage-muted mb-1">@entry.ChallengeCode</div>
+                        <h2 class="text-lg font-extrabold text-vintage-ink leading-snug">@entry.OffendingTitle</h2>
+                    </div>
+
+                    <p class="text-sm text-vintage-plum leading-relaxed bg-vintage-card/80 border border-vintage-coral/25 rounded-xl p-3.5 italic">
+                        "Judge Roast: @entry.JudgeRoast"
+                    </p>
+                </div>
+
+                <div class="pt-3 border-t border-vintage-coral/25 flex items-center justify-between gap-3">
+                    <span class="font-mono text-xs font-bold text-vintage-coralDark">
+                        @entry.RespectsPaid.ToString("N0") F's Paid
+                    </span>
+                    <button type="button"
+                            @onclick="() => PressFAsync(entry)"
+                            class="px-4 py-2 rounded-xl bg-vintage-coral hover:bg-vintage-coralDark text-white font-mono text-xs font-bold shadow-vintage-coral active:scale-95 transition-all">
+                        Press F
+                    </button>
+                </div>
+            </article>
+        }
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<ShameEntry> _entries = Array.Empty<ShameEntry>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _entries = await OlympicsService.GetHallOfShameAsync();
+    }
+
+    private async Task PressFAsync(ShameEntry entry)
+    {
+        await OlympicsService.PayRespectsAsync(entry.Id);
+    }
+}
