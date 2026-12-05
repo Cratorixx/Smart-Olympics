@@ -1,0 +1,74 @@
+<article class="vintage-card vintage-card-hover rounded-2xl p-6 flex flex-col justify-between gap-4">
+    <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <span class="@GetDifficultyBadgeClass() font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border uppercase tracking-wide">
+                @GetDifficultyLabel()
+            </span>
+            <span class="font-mono text-xs font-bold @GetMultiplierColor()">
+                @($"{Challenge.OverkillMultiplier:0.0}x Overkill")
+            </span>
+        </div>
+
+        <div>
+            <div class="font-mono text-[11px] text-vintage-muted mb-1">@Challenge.Code • @GetCategoryLabel()</div>
+            <h3 class="text-lg font-bold text-vintage-ink leading-snug">@Challenge.Title</h3>
+        </div>
+
+        <p class="text-sm text-vintage-plum leading-relaxed">
+            @Challenge.ShortObjective
+        </p>
+
+        @if (ShowConstraint)
+        {
+            <div class="bg-vintage-cardInner border border-vintage-border rounded-lg px-3 py-2 font-mono text-[11px] text-vintage-ink">
+                <span class="font-bold text-vintage-coralDark">Constraint:</span> @Challenge.PrimaryConstraint
+            </div>
+        }
+    </div>
+
+    <div class="pt-3 border-t border-vintage-border/70 flex items-center justify-between text-xs">
+        <span class="font-mono text-vintage-muted">@Challenge.SubmissionCount submissions</span>
+        <a href="/arena/@Challenge.Id"
+           class="font-semibold text-vintage-sageDark hover:text-vintage-ink transition-colors inline-flex items-center gap-1">
+            Inspect Blueprint <span aria-hidden="true">→</span>
+        </a>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ChallengeItem Challenge { get; set; } = default!;
+
+    [Parameter]
+    public bool ShowConstraint { get; set; } = true;
+
+    private string GetDifficultyLabel() => Challenge.Difficulty switch
+    {
+        DifficultyLevel.EnterpriseNightmare => "Enterprise Nightmare",
+        DifficultyLevel.RubeGoldberg => "Rube Goldberg",
+        _ => "Absurd"
+    };
+
+    private string GetDifficultyBadgeClass() => Challenge.Difficulty switch
+    {
+        DifficultyLevel.EnterpriseNightmare => "bg-vintage-coral/15 text-vintage-coralDark border-vintage-coral/40",
+        DifficultyLevel.RubeGoldberg => "bg-vintage-sage/25 text-vintage-sageDark border-vintage-sage/60",
+        _ => "bg-vintage-marigold/25 text-vintage-marigoldDark border-vintage-marigold/60"
+    };
+
+    private string GetMultiplierColor() => Challenge.Difficulty switch
+    {
+        DifficultyLevel.EnterpriseNightmare => "text-vintage-coralDark",
+        DifficultyLevel.RubeGoldberg => "text-vintage-sageDark",
+        _ => "text-vintage-marigoldDark"
+    };
+
+    private string GetCategoryLabel() => Challenge.Category switch
+    {
+        ChallengeCategory.DistributedSystems => "Distributed Systems",
+        ChallengeCategory.AiMlOverkill => "AI / ML Overkill",
+        ChallengeCategory.FrontendMadness => "Frontend Madness",
+        ChallengeCategory.HardwareIoT => "Hardware / IoT",
+        _ => "All"
+    };
+}

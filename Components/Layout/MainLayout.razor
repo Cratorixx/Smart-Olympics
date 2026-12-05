@@ -1,0 +1,17 @@
+@inherits LayoutComponentBase
+
+<div class="min-h-screen vintage-canvas-bg text-vintage-ink antialiased relative flex flex-col justify-between overflow-x-hidden">
+    @* Subtle animated vintage cat doodles & drifting pawprints *@
+    <CatBackground />
+
+    <NavBar />
+
+    <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        @Body
+    </main>
+
+    <Footer />
+
+    @* Interactive peeking Olympic Engineer Cat mascot *@
+    <CatMascot />
+</div>
