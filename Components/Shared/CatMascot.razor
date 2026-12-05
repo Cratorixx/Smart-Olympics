@@ -33,57 +33,32 @@
 
             <button type="button"
                     @onclick="PetCat"
-                    class="group relative w-20 h-20 rounded-2xl bg-vintage-card border-2 border-vintage-plum shadow-vintage-card hover:shadow-vintage-lift hover:-translate-y-0.5 transition-all flex items-center justify-center cursor-pointer"
+                    class="group relative w-20 h-20 rounded-2xl bg-white border-2 border-vintage-plum shadow-vintage-card hover:shadow-vintage-lift hover:-translate-y-1 transition-all flex items-center justify-center cursor-pointer overflow-visible"
                     title="Click to pet Coach Whiskers!">
-                @* Cute Vintage Olympic Engineer Cat SVG *@
-                <svg class="w-16 h-16 overflow-visible" viewBox="0 0 100 100" fill="none">
-                    @* Wagging Tail *@
-                    <path class="animate-cat-tail" d="M78 72 Q94 58 88 42" stroke="#5C4C51" stroke-width="6" stroke-linecap="round" />
-                    <path class="animate-cat-tail" d="M78 72 Q94 58 88 42" stroke="#F3B562" stroke-width="3" stroke-linecap="round" />
+                @* Animated Smart Olympics Cat Mascot Logo *@
+                <div class="w-full h-full rounded-[14px] overflow-hidden flex items-center justify-center">
+                    <img src="images/smart-olympics-logo.jpg"
+                         alt="Coach Whiskers Mascot"
+                         class="w-full h-full object-cover @(JustPetted ? "animate-bounce scale-125" : "animate-mascot-wiggle")" />
+                </div>
 
-                    @* Body *@
-                    <ellipse cx="50" cy="76" rx="24" ry="16" fill="#F3B562" stroke="#5C4C51" stroke-width="3" />
-                    @* Belly patch *@
-                    <ellipse cx="50" cy="79" rx="12" ry="9" fill="#FAF6DE" />
+                @* Spinning Golden Olympic Gear Accent (Top-Right) *@
+                <svg class="absolute -top-2.5 -right-2.5 w-6 h-6 animate-gear-spin drop-shadow-sm pointer-events-none" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L13.8 4.4L16.7 3.8L17.3 6.7L20.1 7.8L19.4 10.7L21.5 12.8L19.4 14.9L20.1 17.8L17.3 18.9L16.7 21.8L13.8 21.2L12 23.6L10.2 21.2L7.3 21.8L6.7 18.9L3.9 17.8L4.6 14.9L2.5 12.8L4.6 10.7L3.9 7.8L6.7 6.7L7.3 3.8L10.2 4.4L12 2Z"
+                          fill="#F3B562" stroke="#5C4C51" stroke-width="1.6" stroke-linejoin="round" />
+                    <circle cx="12" cy="12.8" r="3.4" fill="#FAF6DE" stroke="#5C4C51" stroke-width="1.5" />
+                </svg>
 
-                    @* Ears *@
-                    <path class="animate-cat-ear" d="M24 44 L29 18 L45 34 Z" fill="#F3B562" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
-                    <path d="M29 38 L32 25 L40 34 Z" fill="#F06060" opacity="0.55" />
-                    <path d="M76 44 L71 18 L55 34 Z" fill="#F3B562" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
-                    <path d="M71 38 L68 25 L60 34 Z" fill="#F06060" opacity="0.55" />
-
-                    @* Head *@
-                    <ellipse cx="50" cy="52" rx="28" ry="23" fill="#F3B562" stroke="#5C4C51" stroke-width="3" />
-
-                    @* Coral Olympic Headband *@
-                    <path d="M23 41 Q50 35 77 41" stroke="#F06060" stroke-width="6" stroke-linecap="round" />
-                    @* Sage Safety Goggles on forehead *@
-                    <circle cx="40" cy="39" r="5.5" fill="#8DBFB2" stroke="#5C4C51" stroke-width="2" />
-                    <circle cx="60" cy="39" r="5.5" fill="#8DBFB2" stroke="#5C4C51" stroke-width="2" />
-                    <line x1="45.5" y1="39" x2="54.5" y2="39" stroke="#5C4C51" stroke-width="2" />
-
-                    @* Blinking Eyes *@
-                    <circle class="animate-cat-eye" cx="39" cy="53" r="3.4" fill="#3B2F33" />
-                    <circle class="animate-cat-eye" cx="61" cy="53" r="3.4" fill="#3B2F33" />
-                    <circle cx="38" cy="51.8" r="1.1" fill="#FFFFFF" />
-                    <circle cx="60" cy="51.8" r="1.1" fill="#FFFFFF" />
-
-                    @* Cute Pink Cheeks *@
-                    <ellipse cx="31" cy="58" rx="4" ry="2.2" fill="#F06060" opacity="0.35" />
-                    <ellipse cx="69" cy="58" rx="4" ry="2.2" fill="#F06060" opacity="0.35" />
-
-                    @* Nose & smile *@
-                    <polygon points="47.5,58 52.5,58 50,61.5" fill="#F06060" />
-                    <path d="M45 63 Q50 67 55 63" stroke="#5C4C51" stroke-width="2.2" stroke-linecap="round" />
-
-                    @* Little Paws *@
-                    <ellipse cx="37" cy="88" rx="6" ry="4" fill="#FAF6DE" stroke="#5C4C51" stroke-width="2.5" />
-                    <ellipse cx="63" cy="88" rx="6" ry="4" fill="#FAF6DE" stroke="#5C4C51" stroke-width="2.5" />
+                @* Smaller Reverse-Spinning Sage Gear Accent (Bottom-Left) *@
+                <svg class="absolute -bottom-2 -left-2 w-5 h-5 animate-gear-spin-reverse drop-shadow-sm pointer-events-none" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L13.8 4.4L16.7 3.8L17.3 6.7L20.1 7.8L19.4 10.7L21.5 12.8L19.4 14.9L20.1 17.8L17.3 18.9L16.7 21.8L13.8 21.2L12 23.6L10.2 21.2L7.3 21.8L6.7 18.9L3.9 17.8L4.6 14.9L2.5 12.8L4.6 10.7L3.9 7.8L6.7 6.7L7.3 3.8L10.2 4.4L12 2Z"
+                          fill="#8DBFB2" stroke="#5C4C51" stroke-width="1.8" stroke-linejoin="round" />
+                    <circle cx="12" cy="12.8" r="3.4" fill="#FAF6DE" stroke="#5C4C51" stroke-width="1.6" />
                 </svg>
 
                 @if (JustPetted)
                 {
-                    <span class="absolute -top-3 -left-2 text-vintage-coral font-bold text-sm animate-bounce">♥</span>
+                    <span class="absolute -top-4 left-1 text-vintage-coral font-bold text-base animate-bounce">♥</span>
                 }
             </button>
         </div>
