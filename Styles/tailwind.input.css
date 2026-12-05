@@ -1,0 +1,127 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  /* Vintage Olympic subtle poster dot-grid & warm ambient wash */
+  .vintage-canvas-bg {
+    background-color: #F2EBBF;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(243, 181, 98, 0.22) 0%, transparent 40%),
+      radial-gradient(circle at 88% 24%, rgba(141, 191, 178, 0.24) 0%, transparent 42%),
+      radial-gradient(circle at 50% 92%, rgba(240, 96, 96, 0.12) 0%, transparent 45%),
+      radial-gradient(circle, rgba(92, 76, 81, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  }
+
+  .vintage-card {
+    background-color: #FAF6DE;
+    border: 1px solid #D1C596;
+    box-shadow: 0 4px 0 0 rgba(92, 76, 81, 0.12);
+  }
+
+  .vintage-card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .vintage-card-hover:hover {
+    transform: translateY(-2px);
+    border-color: #5C4C51;
+    box-shadow: 0 6px 0 0 rgba(92, 76, 81, 0.18);
+  }
+}
+
+/* ==========================================
+   Cute Animated Cat Background & Mascot CSS
+   ========================================== */
+@keyframes catFloatSlow {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-16px) rotate(2deg); }
+}
+
+@keyframes catFloatAlt {
+  0%, 100% { transform: translateY(0px) rotate(2deg); }
+  50% { transform: translateY(-12px) rotate(-3deg); }
+}
+
+@keyframes pawDrift {
+  0% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0.16; }
+  50% { transform: translateY(-14px) translateX(8px) rotate(8deg); opacity: 0.28; }
+  100% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0.16; }
+}
+
+@keyframes catTailWag {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes catBlink {
+  0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+  46%, 94% { transform: scaleY(0.1); }
+}
+
+@keyframes catEarTwitch {
+  0%, 86%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(-7deg); }
+  94% { transform: rotate(3deg); }
+}
+
+@keyframes catWalkAcross {
+  0% { transform: translateX(-120px); }
+  100% { transform: translateX(calc(100vw + 120px)); }
+}
+
+@keyframes catBounceStep {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-cat-float {
+  animation: catFloatSlow 7.5s ease-in-out infinite;
+}
+
+.animate-cat-float-alt {
+  animation: catFloatAlt 9s ease-in-out infinite;
+}
+
+.animate-paw-drift {
+  animation: pawDrift 8s ease-in-out infinite;
+}
+
+.animate-cat-tail {
+  transform-origin: 78px 68px;
+  animation: catTailWag 2.6s ease-in-out infinite;
+}
+
+.animate-cat-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catBlink 4.8s ease-in-out infinite;
+}
+
+.animate-cat-ear {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: catEarTwitch 6s ease-in-out infinite;
+}
+
+.animate-cat-stroll {
+  animation: catWalkAcross 38s linear infinite;
+}
+
+.animate-cat-step {
+  animation: catBounceStep 0.55s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cat-float,
+  .animate-cat-float-alt,
+  .animate-paw-drift,
+  .animate-cat-tail,
+  .animate-cat-eye,
+  .animate-cat-ear,
+  .animate-cat-stroll,
+  .animate-cat-step {
+    animation: none !important;
+  }
+}

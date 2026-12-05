@@ -1,0 +1,21 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>404 — Over-Engineered Void | Smart Olympics</PageTitle>
+        <LayoutView Layout="typeof(Layout.MainLayout)">
+            <div class="max-w-xl mx-auto my-20 text-center bg-vintage-card border border-vintage-border rounded-2xl p-10 shadow-vintage-card">
+                <span class="inline-block font-mono text-xs font-semibold px-3 py-1 rounded-full bg-vintage-coral/15 text-vintage-coralDark border border-vintage-coral/40 mb-4">
+                    ERROR 404 • ROUTE NOT OVER-ENGINEERED YET
+                </span>
+                <h1 class="text-3xl font-extrabold text-vintage-ink mb-3">This page does not exist.</h1>
+                <p class="text-vintage-plum mb-6">Even our 14-node Kubernetes mesh couldn't route to that URL.</p>
+                <a href="/" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-vintage-coral hover:bg-vintage-coralDark text-white font-semibold text-sm transition-colors">
+                    Return to Dashboard
+                </a>
+            </div>
+        </LayoutView>
+    </NotFound>
+</Router>
