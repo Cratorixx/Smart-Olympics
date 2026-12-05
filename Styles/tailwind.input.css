@@ -99,6 +99,16 @@
   to { transform: rotate(0deg); }
 }
 
+@keyframes logoTailWag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(12deg); }
+}
+
+.animate-logo-tail {
+  transform-origin: 140px 120px;
+  animation: logoTailWag 2.1s ease-in-out infinite;
+}
+
 .animate-logo-bob {
   animation: logoBob 3.6s ease-in-out infinite;
 }
@@ -166,6 +176,7 @@
   .animate-cat-stroll,
   .animate-cat-step,
   .animate-logo-bob,
+  .animate-logo-tail,
   .animate-mascot-wiggle,
   .animate-gear-spin,
   .animate-gear-spin-reverse {

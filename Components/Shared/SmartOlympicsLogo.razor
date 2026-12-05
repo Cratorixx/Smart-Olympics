@@ -1,0 +1,150 @@
+@* Animated Vintage Smart Olympics Cat Logo — faithful vector version with wagging tail, blinking eyes, twitching ear, and spinning gears *@
+<svg class="@CssClass overflow-visible" viewBox="0 0 220 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Smart Olympics Animated Cat Logo">
+    @* Vintage Cream Rounded Frame *@
+    @if (ShowFrame)
+    {
+        <rect x="6" y="6" width="208" height="158" rx="28" fill="#FAF6DE" stroke="#3B2F33" stroke-width="5" />
+    }
+
+    @* Playful Ink Swirls *@
+    @if (ShowDetails)
+    {
+        @* Top-left loops *@
+        <path d="M22 36 C28 24, 46 26, 42 36 C38 44, 30 38, 34 30 C39 20, 52 22, 56 26" stroke="#3B2F33" stroke-width="2.4" stroke-linecap="round" fill="none" />
+        <path d="M24 58 C20 52, 28 48, 30 55 C32 61, 22 65, 19 57" stroke="#3B2F33" stroke-width="2.2" stroke-linecap="round" fill="none" />
+        @* Bottom-left swirls *@
+        <path d="M20 112 C28 118, 38 110, 32 104 C26 99, 22 108, 28 116 C32 122, 26 128, 20 124" stroke="#3B2F33" stroke-width="2.3" stroke-linecap="round" fill="none" />
+        <path d="M46 138 C42 134, 48 128, 52 134 C54 138, 48 144, 43 139" stroke="#3B2F33" stroke-width="2.1" stroke-linecap="round" fill="none" />
+        @* Top-right & mid-right swirls *@
+        <path d="M166 24 C172 18, 180 24, 174 30 C170 33, 166 28, 171 25" stroke="#3B2F33" stroke-width="2.2" stroke-linecap="round" fill="none" />
+        <path d="M196 58 C202 54, 205 64, 198 67 C192 69, 191 61, 197 60" stroke="#3B2F33" stroke-width="2.2" stroke-linecap="round" fill="none" />
+        <path d="M194 102 C202 98, 204 108, 196 112 C190 115, 196 122, 190 124" stroke="#3B2F33" stroke-width="2.2" stroke-linecap="round" fill="none" />
+    }
+
+    @* Spinning Marigold Gears *@
+    @if (ShowDetails)
+    {
+        @* Top-right gear *@
+        <g class="animate-gear-spin">
+            <path d="M190 24 L192.5 27.5 L196.8 26.8 L197.5 31.1 L201.5 32.8 L200.4 37 L203.5 40 L200.4 43 L201.5 47.2 L197.5 48.9 L196.8 53.2 L192.5 52.5 L190 56 L187.5 52.5 L183.2 53.2 L182.5 48.9 L178.5 47.2 L179.6 43 L176.5 40 L179.6 37 L178.5 32.8 L182.5 31.1 L183.2 26.8 L187.5 27.5 Z"
+                  fill="#F3B562" stroke="#3B2F33" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="190" cy="40" r="5" fill="#FAF6DE" stroke="#3B2F33" stroke-width="2.2" />
+        </g>
+
+        @* Bottom-right medium gear *@
+        <g class="animate-gear-spin-reverse">
+            <path d="M186 118 L188 120.8 L191.4 120.2 L192 123.6 L195 125 L194.2 128.4 L196.6 130.8 L194.2 133.2 L195 136.6 L192 138 L191.4 141.4 L188 140.8 L186 143.6 L184 140.8 L180.6 141.4 L180 138 L177 136.6 L177.8 133.2 L175.4 130.8 L177.8 128.4 L177 125 L180 123.6 L180.6 120.2 L184 120.8 Z"
+                  fill="#F3B562" stroke="#3B2F33" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="186" cy="130.8" r="4" fill="#FAF6DE" stroke="#3B2F33" stroke-width="2" />
+        </g>
+
+        @* Bottom-right small gear *@
+        <g class="animate-gear-spin">
+            <circle cx="171" cy="145" r="5.5" fill="#F3B562" stroke="#3B2F33" stroke-width="2" stroke-dasharray="3 2" />
+            <circle cx="171" cy="145" r="2.2" fill="#FAF6DE" stroke="#3B2F33" stroke-width="1.6" />
+        </g>
+    }
+
+    @* Golden Olympic Laurel Wreath — Left *@
+    <g stroke="#3B2F33" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M74 136 C40 124, 34 72, 58 38" stroke="#5C4C51" stroke-width="2.5" fill="none" stroke-linecap="round" />
+        <ellipse cx="48" cy="46" rx="10" ry="5" transform="rotate(-35 48 46)" fill="#F3B562" />
+        <ellipse cx="41" cy="62" rx="10.5" ry="5.2" transform="rotate(-18 41 62)" fill="#F3B562" />
+        <ellipse cx="38" cy="79" rx="10.5" ry="5.2" transform="rotate(0 38 79)" fill="#F3B562" />
+        <ellipse cx="41" cy="96" rx="10.5" ry="5.2" transform="rotate(18 41 96)" fill="#F3B562" />
+        <ellipse cx="48" cy="112" rx="10.5" ry="5.2" transform="rotate(34 48 112)" fill="#F3B562" />
+        <ellipse cx="59" cy="126" rx="10.5" ry="5.2" transform="rotate(50 59 126)" fill="#F3B562" />
+        @* Inner leaves *@
+        <ellipse cx="57" cy="56" rx="9" ry="4.5" transform="rotate(28 57 56)" fill="#F5C36D" />
+        <ellipse cx="52" cy="74" rx="9" ry="4.5" transform="rotate(18 52 74)" fill="#F5C36D" />
+        <ellipse cx="53" cy="92" rx="9" ry="4.5" transform="rotate(5 53 92)" fill="#F5C36D" />
+        <ellipse cx="59" cy="109" rx="9" ry="4.5" transform="rotate(-12 59 109)" fill="#F5C36D" />
+    </g>
+
+    @* Golden Olympic Laurel Wreath — Right *@
+    <g stroke="#3B2F33" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M146 136 C180 124, 186 72, 162 38" stroke="#5C4C51" stroke-width="2.5" fill="none" stroke-linecap="round" />
+        <ellipse cx="172" cy="46" rx="10" ry="5" transform="rotate(35 172 46)" fill="#F3B562" />
+        <ellipse cx="179" cy="62" rx="10.5" ry="5.2" transform="rotate(18 179 62)" fill="#F3B562" />
+        <ellipse cx="182" cy="79" rx="10.5" ry="5.2" transform="rotate(0 182 79)" fill="#F3B562" />
+        <ellipse cx="179" cy="96" rx="10.5" ry="5.2" transform="rotate(-18 179 96)" fill="#F3B562" />
+        <ellipse cx="172" cy="112" rx="10.5" ry="5.2" transform="rotate(-34 172 112)" fill="#F3B562" />
+        <ellipse cx="161" cy="126" rx="10.5" ry="5.2" transform="rotate(-50 161 126)" fill="#F3B562" />
+        @* Inner leaves *@
+        <ellipse cx="163" cy="56" rx="9" ry="4.5" transform="rotate(-28 163 56)" fill="#F5C36D" />
+        <ellipse cx="168" cy="74" rx="9" ry="4.5" transform="rotate(-18 168 74)" fill="#F5C36D" />
+        <ellipse cx="167" cy="92" rx="9" ry="4.5" transform="rotate(-5 167 92)" fill="#F5C36D" />
+        <ellipse cx="161" cy="109" rx="9" ry="4.5" transform="rotate(12 161 109)" fill="#F5C36D" />
+    </g>
+
+    @* Soft Floor Shadow *@
+    <ellipse cx="110" cy="144" rx="42" ry="6" fill="#5C4C51" opacity="0.14" />
+
+    @* ANIMATED WAGGING CAT TAIL (pivots from base at 142,118) *@
+    <g class="animate-logo-tail">
+        <path d="M140 120 C166 112, 178 88, 170 64" stroke="#3B2F33" stroke-width="14" stroke-linecap="round" fill="none" />
+        <path d="M140 120 C166 112, 178 88, 170 64" stroke="#F3B562" stroke-width="8" stroke-linecap="round" fill="none" />
+    </g>
+
+    @* Cat Body *@
+    <ellipse cx="110" cy="120" rx="38" ry="26" fill="#F3B562" stroke="#3B2F33" stroke-width="3.8" />
+    @* White Belly Patch *@
+    <ellipse cx="110" cy="124" rx="22" ry="15" fill="#FAF6DE" />
+
+    @* Cat Ears *@
+    <g class="animate-cat-ear">
+        <path d="M72 68 L78 28 L104 52 Z" fill="#F3B562" stroke="#3B2F33" stroke-width="3.8" stroke-linejoin="round" />
+        <path d="M80 60 L83 39 L97 53 Z" fill="#F06060" opacity="0.58" />
+    </g>
+    <g>
+        <path d="M148 68 L142 28 L116 52 Z" fill="#F3B562" stroke="#3B2F33" stroke-width="3.8" stroke-linejoin="round" />
+        <path d="M140 60 L137 39 L123 53 Z" fill="#F06060" opacity="0.58" />
+    </g>
+
+    @* Cat Head *@
+    <ellipse cx="110" cy="82" rx="44" ry="36" fill="#F3B562" stroke="#3B2F33" stroke-width="3.8" />
+
+    @* Coral Olympic Headband *@
+    <path d="M65 66 Q110 56 155 66" stroke="#3B2F33" stroke-width="14" stroke-linecap="round" fill="none" />
+    <path d="M65 66 Q110 56 155 66" stroke="#F06060" stroke-width="9" stroke-linecap="round" fill="none" />
+
+    @* Sage Olympic Safety Goggles with Lens Shine *@
+    <g>
+        <circle cx="94" cy="63" r="11" fill="#8DBFB2" stroke="#3B2F33" stroke-width="3.5" />
+        <path d="M89 68 L97 56" stroke="#FAF6DE" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+        <circle cx="126" cy="63" r="11" fill="#8DBFB2" stroke="#3B2F33" stroke-width="3.5" />
+        <path d="M121 68 L129 56" stroke="#FAF6DE" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+        <line x1="105" y1="63" x2="115" y2="63" stroke="#3B2F33" stroke-width="3.5" />
+    </g>
+
+    @* Blinking Shiny Eyes *@
+    <g class="animate-cat-eye">
+        <circle cx="93" cy="84" r="6" fill="#3B2F33" />
+        <circle cx="91" cy="81.8" r="2.1" fill="#FFFFFF" />
+        <circle cx="127" cy="84" r="6" fill="#3B2F33" />
+        <circle cx="125" cy="81.8" r="2.1" fill="#FFFFFF" />
+    </g>
+
+    @* Rosy Cheeks *@
+    <ellipse cx="78" cy="92" rx="6.5" ry="3.5" fill="#F06060" opacity="0.55" />
+    <ellipse cx="142" cy="92" rx="6.5" ry="3.5" fill="#F06060" opacity="0.55" />
+
+    @* Cute Pink Nose & Smile *@
+    <polygon points="106.5,91 113.5,91 110,95.5" fill="#F06060" />
+    <path d="M101 99 Q110 107 119 99" stroke="#3B2F33" stroke-width="3.2" stroke-linecap="round" fill="none" />
+
+    @* Little White Paws *@
+    <ellipse cx="90" cy="138" rx="10" ry="7" fill="#FAF6DE" stroke="#3B2F33" stroke-width="3.5" />
+    <ellipse cx="130" cy="138" rx="10" ry="7" fill="#FAF6DE" stroke="#3B2F33" stroke-width="3.5" />
+</svg>
+
+@code {
+    [Parameter]
+    public string CssClass { get; set; } = "w-14 h-11";
+
+    [Parameter]
+    public bool ShowFrame { get; set; } = true;
+
+    [Parameter]
+    public bool ShowDetails { get; set; } = true;
+}
