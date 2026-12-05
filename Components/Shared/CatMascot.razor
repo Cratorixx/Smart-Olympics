@@ -1,0 +1,163 @@
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (!IsMinimized)
+{
+    <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+        @if (ShowSpeechBubble)
+        {
+            <div class="max-w-[240px] bg-vintage-card border-2 border-vintage-plum rounded-2xl rounded-br-sm px-3.5 py-2.5 shadow-vintage-card text-xs text-vintage-ink leading-relaxed relative">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-vintage-coralDark">
+                        Coach Whiskers
+                    </span>
+                    <button type="button" @onclick="() => ShowSpeechBubble = false"
+                            class="text-vintage-muted hover:text-vintage-ink leading-none text-sm"
+                            title="Close speech bubble">×</button>
+                </div>
+                <p class="mt-1 font-medium text-vintage-plum">@CurrentQuip</p>
+                @if (PetCount > 0)
+                {
+                    <p class="mt-1 font-mono text-[10px] text-vintage-sageDark">Purr index: @PetCount × over-engineered</p>
+                }
+            </div>
+        }
+
+        <div class="flex items-end gap-1.5">
+            <button type="button"
+                    @onclick="ToggleMinimize"
+                    class="text-[10px] font-mono px-2 py-1 rounded-full bg-vintage-card/90 border border-vintage-border text-vintage-muted hover:text-vintage-ink hover:border-vintage-plum transition-colors"
+                    title="Hide Coach Whiskers">
+                Hide
+            </button>
+
+            <button type="button"
+                    @onclick="PetCat"
+                    class="group relative w-20 h-20 rounded-2xl bg-vintage-card border-2 border-vintage-plum shadow-vintage-card hover:shadow-vintage-lift hover:-translate-y-0.5 transition-all flex items-center justify-center cursor-pointer"
+                    title="Click to pet Coach Whiskers!">
+                @* Cute Vintage Olympic Engineer Cat SVG *@
+                <svg class="w-16 h-16 overflow-visible" viewBox="0 0 100 100" fill="none">
+                    @* Wagging Tail *@
+                    <path class="animate-cat-tail" d="M78 72 Q94 58 88 42" stroke="#5C4C51" stroke-width="6" stroke-linecap="round" />
+                    <path class="animate-cat-tail" d="M78 72 Q94 58 88 42" stroke="#F3B562" stroke-width="3" stroke-linecap="round" />
+
+                    @* Body *@
+                    <ellipse cx="50" cy="76" rx="24" ry="16" fill="#F3B562" stroke="#5C4C51" stroke-width="3" />
+                    @* Belly patch *@
+                    <ellipse cx="50" cy="79" rx="12" ry="9" fill="#FAF6DE" />
+
+                    @* Ears *@
+                    <path class="animate-cat-ear" d="M24 44 L29 18 L45 34 Z" fill="#F3B562" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M29 38 L32 25 L40 34 Z" fill="#F06060" opacity="0.55" />
+                    <path d="M76 44 L71 18 L55 34 Z" fill="#F3B562" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
+                    <path d="M71 38 L68 25 L60 34 Z" fill="#F06060" opacity="0.55" />
+
+                    @* Head *@
+                    <ellipse cx="50" cy="52" rx="28" ry="23" fill="#F3B562" stroke="#5C4C51" stroke-width="3" />
+
+                    @* Coral Olympic Headband *@
+                    <path d="M23 41 Q50 35 77 41" stroke="#F06060" stroke-width="6" stroke-linecap="round" />
+                    @* Sage Safety Goggles on forehead *@
+                    <circle cx="40" cy="39" r="5.5" fill="#8DBFB2" stroke="#5C4C51" stroke-width="2" />
+                    <circle cx="60" cy="39" r="5.5" fill="#8DBFB2" stroke="#5C4C51" stroke-width="2" />
+                    <line x1="45.5" y1="39" x2="54.5" y2="39" stroke="#5C4C51" stroke-width="2" />
+
+                    @* Blinking Eyes *@
+                    <circle class="animate-cat-eye" cx="39" cy="53" r="3.4" fill="#3B2F33" />
+                    <circle class="animate-cat-eye" cx="61" cy="53" r="3.4" fill="#3B2F33" />
+                    <circle cx="38" cy="51.8" r="1.1" fill="#FFFFFF" />
+                    <circle cx="60" cy="51.8" r="1.1" fill="#FFFFFF" />
+
+                    @* Cute Pink Cheeks *@
+                    <ellipse cx="31" cy="58" rx="4" ry="2.2" fill="#F06060" opacity="0.35" />
+                    <ellipse cx="69" cy="58" rx="4" ry="2.2" fill="#F06060" opacity="0.35" />
+
+                    @* Nose & smile *@
+                    <polygon points="47.5,58 52.5,58 50,61.5" fill="#F06060" />
+                    <path d="M45 63 Q50 67 55 63" stroke="#5C4C51" stroke-width="2.2" stroke-linecap="round" />
+
+                    @* Little Paws *@
+                    <ellipse cx="37" cy="88" rx="6" ry="4" fill="#FAF6DE" stroke="#5C4C51" stroke-width="2.5" />
+                    <ellipse cx="63" cy="88" rx="6" ry="4" fill="#FAF6DE" stroke="#5C4C51" stroke-width="2.5" />
+                </svg>
+
+                @if (JustPetted)
+                {
+                    <span class="absolute -top-3 -left-2 text-vintage-coral font-bold text-sm animate-bounce">♥</span>
+                }
+            </button>
+        </div>
+    </div>
+}
+else
+{
+    <button type="button"
+            @onclick="ToggleMinimize"
+            class="fixed bottom-4 right-4 z-40 px-3 py-1.5 rounded-full bg-vintage-plum text-vintage-cream font-mono text-xs font-semibold shadow-vintage-card hover:bg-vintage-ink transition-colors"
+            title="Summon Coach Whiskers">
+        🐱 Coach Whiskers
+    </button>
+}
+
+@code {
+    private bool IsMinimized { get; set; }
+    private bool ShowSpeechBubble { get; set; } = true;
+    private bool JustPetted { get; set; }
+    private int PetCount { get; set; }
+    private string CurrentQuip { get; set; } = "Meow! Remember: if it fits in 10 lines, it needs 4 more microservices.";
+
+    private static readonly string[] PetQuips =
+    {
+        "Purrr! That pet just triggered a 3-node consensus event!",
+        "Meow! Adding 2 more Docker containers for emotional support.",
+        "Certified Over-Engineer! Have a vintage gold star.",
+        "Why nap on a cushion when you can orchestrate a Kubernetes bed?",
+        "Whiskers approves your architectural absurdity!"
+    };
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += HandleLocationChanged;
+        UpdateQuipForRoute(Nav.Uri);
+    }
+
+    private void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        UpdateQuipForRoute(e.Location);
+        ShowSpeechBubble = true;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void UpdateQuipForRoute(string uri)
+    {
+        var path = Nav.ToBaseRelativePath(uri).ToLowerInvariant();
+        CurrentQuip = path switch
+        {
+            "" => "Welcome to Smart Olympics! Why settle for simplicity when you can over-engineer?",
+            var p when p.StartsWith("arena") => "Pick a trivial problem and bury it under enterprise architecture!",
+            var p when p.StartsWith("submit") => "Don't forget to inflate your cloud bill estimate for bonus style points!",
+            var p when p.StartsWith("judging") => "Judge carefully! Spot any clean, readable code? Send it to the Hall of Shame!",
+            var p when p.StartsWith("leaderboard") => "Behold the Grandmasters of Unnecessary Abstraction!",
+            var p when p.StartsWith("hall-of-shame") => "Oof... someone actually used `n % 2 == 0`. Press F to pay respects.",
+            var p when p.StartsWith("profile") => "Looking sharp, athlete! Your medal shelf is gloriously overcomplicated.",
+            _ => "Meow! Needs more YAML."
+        };
+    }
+
+    private async Task PetCat()
+    {
+        PetCount++;
+        CurrentQuip = PetQuips[PetCount % PetQuips.Length];
+        ShowSpeechBubble = true;
+        JustPetted = true;
+        await Task.Delay(900);
+        JustPetted = false;
+    }
+
+    private void ToggleMinimize() => IsMinimized = !IsMinimized;
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= HandleLocationChanged;
+    }
+}

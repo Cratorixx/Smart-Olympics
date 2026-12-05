@@ -1,0 +1,89 @@
+@* Subtle animated vintage cat doodles, drifting pawprints, and a strolling cat along the bottom edge *@
+<div class="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none" aria-hidden="true">
+
+    @* Top-left floating ginger Olympic cat doodle *@
+    <svg class="absolute top-24 left-6 w-28 h-28 opacity-[0.16] animate-cat-float hidden lg:block" viewBox="0 0 120 120" fill="none">
+        @* Ears *@
+        <path d="M26 48 L34 18 L54 38 Z" fill="#F3B562" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
+        <path d="M94 48 L86 18 L66 38 Z" fill="#F3B562" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
+        @* Head *@
+        <ellipse cx="60" cy="64" rx="36" ry="30" fill="#F3B562" stroke="#5C4C51" stroke-width="3" />
+        @* Coral Olympic Headband *@
+        <path d="M26 52 Q60 44 94 52" stroke="#F06060" stroke-width="7" stroke-linecap="round" />
+        @* Eyes *@
+        <circle class="animate-cat-eye" cx="46" cy="65" r="3.5" fill="#5C4C51" />
+        <circle class="animate-cat-eye" cx="74" cy="65" r="3.5" fill="#5C4C51" />
+        @* Nose & mouth *@
+        <polygon points="57,72 63,72 60,76" fill="#F06060" />
+        <path d="M54 78 Q60 83 66 78" stroke="#5C4C51" stroke-width="2.5" stroke-linecap="round" />
+        @* Whiskers *@
+        <path d="M14 66 L30 68 M14 74 L30 73 M106 66 L90 68 M106 74 L90 73" stroke="#5C4C51" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    @* Mid-right floating sage cat doodle *@
+    <svg class="absolute top-[42%] right-6 w-24 h-24 opacity-[0.17] animate-cat-float-alt hidden xl:block" viewBox="0 0 120 120" fill="none">
+        <path d="M28 50 L36 22 L54 40 Z" fill="#8DBFB2" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
+        <path d="M92 50 L84 22 L66 40 Z" fill="#8DBFB2" stroke="#5C4C51" stroke-width="3" stroke-linejoin="round" />
+        <ellipse cx="60" cy="65" rx="34" ry="28" fill="#8DBFB2" stroke="#5C4C51" stroke-width="3" />
+        @* Sleeping happy eyes *@
+        <path d="M40 64 Q46 58 52 64" stroke="#5C4C51" stroke-width="3" stroke-linecap="round" />
+        <path d="M68 64 Q74 58 80 64" stroke="#5C4C51" stroke-width="3" stroke-linecap="round" />
+        <polygon points="57,70 63,70 60,74" fill="#F06060" />
+        <path d="M18 68 L32 69 M102 68 L88 69" stroke="#5C4C51" stroke-width="2" stroke-linecap="round" />
+    </svg>
+
+    @* Drifting Vintage Pawprints *@
+    <svg class="absolute top-36 right-[18%] w-12 h-12 animate-paw-drift" style="animation-delay: 0s;" viewBox="0 0 64 64" fill="#5C4C51">
+        <ellipse cx="32" cy="42" rx="13" ry="10" />
+        <circle cx="18" cy="26" r="5" />
+        <circle cx="28" cy="19" r="5.5" />
+        <circle cx="40" cy="20" r="5.5" />
+        <circle cx="48" cy="28" r="5" />
+    </svg>
+
+    <svg class="absolute top-[62%] left-[8%] w-10 h-10 animate-paw-drift" style="animation-delay: 2.5s;" viewBox="0 0 64 64" fill="#8DBFB2">
+        <ellipse cx="32" cy="42" rx="13" ry="10" />
+        <circle cx="18" cy="26" r="5" />
+        <circle cx="28" cy="19" r="5.5" />
+        <circle cx="40" cy="20" r="5.5" />
+        <circle cx="48" cy="28" r="5" />
+    </svg>
+
+    <svg class="absolute bottom-32 right-[28%] w-11 h-11 animate-paw-drift" style="animation-delay: 4.5s;" viewBox="0 0 64 64" fill="#F06060">
+        <ellipse cx="32" cy="42" rx="13" ry="10" />
+        <circle cx="18" cy="26" r="5" />
+        <circle cx="28" cy="19" r="5.5" />
+        <circle cx="40" cy="20" r="5.5" />
+        <circle cx="48" cy="28" r="5" />
+    </svg>
+
+    <svg class="absolute bottom-52 left-[26%] w-9 h-9 animate-paw-drift" style="animation-delay: 1.5s;" viewBox="0 0 64 64" fill="#F3B562">
+        <ellipse cx="32" cy="42" rx="13" ry="10" />
+        <circle cx="18" cy="26" r="5" />
+        <circle cx="28" cy="19" r="5.5" />
+        <circle cx="40" cy="20" r="5.5" />
+        <circle cx="48" cy="28" r="5" />
+    </svg>
+
+    @* Tiny cute cat strolling peacefully across the bottom edge *@
+    <div class="absolute bottom-1 left-0 animate-cat-stroll opacity-25">
+        <svg class="w-16 h-12 animate-cat-step" viewBox="0 0 96 72" fill="none">
+            @* Tail *@
+            <path d="M18 42 Q6 24 16 14" stroke="#5C4C51" stroke-width="5" stroke-linecap="round" />
+            @* Body *@
+            <ellipse cx="44" cy="44" rx="22" ry="13" fill="#5C4C51" />
+            @* Head *@
+            <circle cx="70" cy="34" r="12" fill="#5C4C51" />
+            @* Ears *@
+            <polygon points="62,26 65,14 72,24" fill="#5C4C51" />
+            <polygon points="71,24 78,14 80,26" fill="#5C4C51" />
+            @* Tiny coral scarf *@
+            <path d="M58 41 Q67 45 75 40" stroke="#F06060" stroke-width="4" stroke-linecap="round" />
+            @* Legs *@
+            <line x1="30" y1="53" x2="28" y2="66" stroke="#5C4C51" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="40" y1="54" x2="43" y2="66" stroke="#5C4C51" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="54" y1="53" x2="52" y2="66" stroke="#5C4C51" stroke-width="4.5" stroke-linecap="round" />
+            <line x1="62" y1="52" x2="66" y2="65" stroke="#5C4C51" stroke-width="4.5" stroke-linecap="round" />
+        </svg>
+    </div>
+</div>
