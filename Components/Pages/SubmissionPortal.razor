@@ -1,0 +1,187 @@
+@page "/submit"
+@page "/submit/{ChallengeId}"
+@inject ISmartOlympicsService OlympicsService
+
+<PageTitle>Submission Portal — Smart Olympics</PageTitle>
+
+<div class="space-y-8">
+    <header class="space-y-2">
+        <span class="inline-block font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-vintage-sage/25 text-vintage-sageDark border border-vintage-sage/60">
+            Submission Portal
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-vintage-ink">Submit Your Over-Engineered Solution</h1>
+        <p class="text-vintage-plum max-w-2xl">
+            Document your architectural overkill. Warning: clean, minimal, or suspiciously practical solutions may be banished to the Hall of Shame.
+        </p>
+    </header>
+
+    @if (_submittedItem is not null)
+    {
+        <div class="rounded-2xl p-6 bg-vintage-sage/25 border-2 border-vintage-sageDark space-y-4">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-vintage-card text-vintage-sageDark border border-vintage-sage">
+                    SUBMISSION RECEIVED • @_submittedItem.ChallengeCode
+                </span>
+                <span class="font-mono text-xs text-vintage-plum">Queued for Peer Judging</span>
+            </div>
+            <h2 class="text-xl font-extrabold text-vintage-ink">@_submittedItem.Title</h2>
+            <p class="text-sm text-vintage-plum">
+                Your entry is now live in the <strong>Judging Hall</strong> and recorded on your <strong>Athlete Profile</strong>.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="/judging" class="px-5 py-2.5 rounded-xl bg-vintage-coral hover:bg-vintage-coralDark text-white font-semibold text-sm">
+                    Open Judging Hall →
+                </a>
+                <a href="/profile" class="px-4 py-2.5 rounded-xl bg-vintage-card border border-vintage-border text-vintage-ink font-semibold text-sm">
+                    View My Profile
+                </a>
+                <button type="button" @onclick="ResetForm" class="px-4 py-2.5 rounded-xl text-xs font-mono text-vintage-plum hover:text-vintage-ink">
+                    Submit Another
+                </button>
+            </div>
+        </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        @* Left: Validated Submission Form *@
+        <div class="lg:col-span-8 vintage-card rounded-2xl p-6 sm:p-8">
+            <EditForm Model="_form" OnValidSubmit="HandleSubmitAsync" class="space-y-5">
+                <DataAnnotationsValidator />
+
+                <div>
+                    <label class="block text-sm font-semibold text-vintage-ink mb-1.5">Target Challenge</label>
+                    <InputSelect @bind-Value="_form.ChallengeId"
+                                 class="w-full rounded-xl bg-vintage-cardInner border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm text-vintage-ink px-3.5 py-2.5">
+                        @foreach (var ch in _challenges)
+                        {
+                            <option value="@ch.Id">@ch.Code: @ch.Title (@($"{ch.OverkillMultiplier:0.0}x") Overkill)</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-vintage-ink mb-1.5">Solution Title</label>
+                    <InputText @bind-Value="_form.Title"
+                               placeholder="e.g. HyperScale-Greeting-Fabric v3.2 (Enterprise Edition)"
+                               class="w-full rounded-xl bg-vintage-cardInner border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm text-vintage-ink placeholder:text-vintage-muted px-3.5 py-2.5" />
+                    <ValidationMessage For="() => _form.Title" class="text-xs text-vintage-coralDark mt-1 font-medium" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-vintage-ink mb-1.5">Tech Stack &amp; Buzzwords (comma-separated)</label>
+                        <InputText @bind-Value="_form.TechStackCsv"
+                                   placeholder="Kubernetes, Kafka, Rust, GraphQL, Redis"
+                                   class="w-full rounded-xl bg-vintage-cardInner border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm text-vintage-ink placeholder:text-vintage-muted px-3.5 py-2.5" />
+                        <ValidationMessage For="() => _form.TechStackCsv" class="text-xs text-vintage-coralDark mt-1 font-medium" />
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-vintage-ink mb-1.5">Estimated Monthly Cloud Bill ($/mo)</label>
+                        <InputNumber @bind-Value="_form.EstimatedMonthlyCloudBill"
+                                     class="w-full rounded-xl bg-vintage-cardInner border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm font-mono text-vintage-ink px-3.5 py-2.5" />
+                        <ValidationMessage For="() => _form.EstimatedMonthlyCloudBill" class="text-xs text-vintage-coralDark mt-1 font-medium" />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-vintage-ink mb-1.5">Repository / Live Demo URL</label>
+                    <InputText @bind-Value="_form.RepoUrl"
+                               placeholder="https://github.com/athlete/overengineered-hello-world"
+                               class="w-full rounded-xl bg-vintage-cardInner border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm text-vintage-ink placeholder:text-vintage-muted px-3.5 py-2.5" />
+                    <ValidationMessage For="() => _form.RepoUrl" class="text-xs text-vintage-coralDark mt-1 font-medium" />
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-vintage-ink mb-1.5">Architectural Justification (Why couldn't this be 1 line?)</label>
+                    <InputTextArea @bind-Value="_form.Justification" rows="4"
+                                   placeholder="Explain how your 14 microservices and 3 message queues guarantee 99.999% uptime for printing two words..."
+                                   class="w-full rounded-xl bg-vintage-cardInner border border-vintage-border focus:border-vintage-plum focus:ring-vintage-plum/30 text-sm text-vintage-ink placeholder:text-vintage-muted px-3.5 py-2.5" />
+                    <ValidationMessage For="() => _form.Justification" class="text-xs text-vintage-coralDark mt-1 font-medium" />
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                    <span class="font-mono text-xs text-vintage-muted">Submitting as <strong>@@byte_alchemist</strong></span>
+                    <button type="submit"
+                            class="px-6 py-3 rounded-xl bg-vintage-coral hover:bg-vintage-coralDark text-white font-semibold text-sm shadow-vintage-coral transition-colors">
+                        Launch to Judging Hall →
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+
+        @* Right: Live Submission Checklist & Buzzword Meter *@
+        <aside class="lg:col-span-4 space-y-5">
+            <div class="vintage-card rounded-2xl p-6 space-y-4">
+                <span class="font-mono text-xs font-bold uppercase tracking-wider text-vintage-sageDark">
+                    Overkill Readiness Check
+                </span>
+
+                <div class="rounded-xl p-4 bg-vintage-marigold/20 border border-vintage-marigold/60 flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-vintage-plum font-medium">Buzzword Count</div>
+                        <div class="font-mono text-2xl font-extrabold text-vintage-ink">@ParsedTags.Count</div>
+                    </div>
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-vintage-card text-vintage-marigoldDark border border-vintage-marigold/60">
+                        @(ParsedTags.Count >= 4 ? "ENTERPRISE READY" : "ADD MORE STACK")
+                    </span>
+                </div>
+
+                @if (ParsedTags.Count > 0)
+                {
+                    <div class="flex flex-wrap gap-1.5">
+                        @foreach (var tag in ParsedTags)
+                        {
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-vintage-sage/25 text-vintage-sageDark border border-vintage-sage/60">
+                                @tag
+                            </span>
+                        }
+                    </div>
+                }
+
+                <div class="space-y-2 text-xs font-mono">
+                    <div class="bg-vintage-cardInner rounded-lg px-3.5 py-2.5 flex justify-between">
+                        <span class="text-vintage-plum">Cloud Bill Tier</span>
+                        <span class="font-bold text-vintage-marigoldDark">$@_form.EstimatedMonthlyCloudBill/mo</span>
+                    </div>
+                    <div class="bg-vintage-cardInner rounded-lg px-3.5 py-2.5 flex justify-between">
+                        <span class="text-vintage-plum">Simplicity Warning</span>
+                        <span class="font-bold @(ParsedTags.Count >= 3 ? "text-vintage-sageDark" : "text-vintage-coralDark")">
+                            @(ParsedTags.Count >= 3 ? "Low Risk" : "Suspiciously Simple")
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? ChallengeId { get; set; }
+
+    private IReadOnlyList<ChallengeItem> _challenges = Array.Empty<ChallengeItem>();
+    private SubmissionFormModel _form = new();
+    private SubmissionItem? _submittedItem;
+
+    private List<string> ParsedTags => string.IsNullOrWhiteSpace(_form.TechStackCsv)
+        ? new List<string>()
+        : _form.TechStackCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct().ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _challenges = await OlympicsService.GetChallengesAsync();
+        if (!string.IsNullOrWhiteSpace(ChallengeId) && _challenges.Any(c => c.Id == ChallengeId))
+        {
+            _form.ChallengeId = ChallengeId;
+        }
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        _submittedItem = await OlympicsService.SubmitSolutionAsync(_form);
+        _form = new SubmissionFormModel { ChallengeId = _form.ChallengeId };
+    }
+
+    private void ResetForm() => _submittedItem = null;
+}
