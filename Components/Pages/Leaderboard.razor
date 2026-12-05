@@ -1,0 +1,122 @@
+@page "/leaderboard"
+@inject ISmartOlympicsService OlympicsService
+
+<PageTitle>Leaderboard — Smart Olympics</PageTitle>
+
+<div class="space-y-8">
+    <header class="space-y-2">
+        <span class="inline-block font-mono text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-vintage-marigold/30 text-vintage-marigoldDark border border-vintage-marigold/70">
+            Season 4 Global Standings
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-vintage-ink">Olympic Leaderboard</h1>
+        <p class="text-vintage-plum max-w-2xl">
+            Honoring the world's finest architects of gloriously unnecessary, wildly over-engineered software.
+        </p>
+    </header>
+
+    @* Top 3 Olympic Podium *@
+    @if (_entries.Count >= 3)
+    {
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+            @* #2 Silver *@
+            <div class="vintage-card rounded-2xl p-6 space-y-3 order-2 md:order-1">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-vintage-cardInner text-vintage-plum border border-vintage-border">
+                        #2 SILVER
+                    </span>
+                    <span class="font-mono text-[11px] text-vintage-muted">
+                        @_entries[1].GoldMedals Gold • @_entries[1].SilverMedals Silver
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-vintage-ink">@_entries[1].Handle</h2>
+                    <p class="text-xs text-vintage-plum mt-0.5">@_entries[1].SignatureSolution</p>
+                </div>
+                <div class="font-mono text-2xl font-extrabold text-vintage-plum">
+                    @($"{_entries[1].OverkillScore:0.0}") <span class="text-xs font-medium text-vintage-muted">Overkill Index</span>
+                </div>
+            </div>
+
+            @* #1 Gold *@
+            <div class="rounded-2xl p-7 space-y-3 bg-vintage-marigold/20 border-2 border-vintage-marigoldDark shadow-vintage-gold order-1 md:order-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-vintage-marigold text-vintage-ink">
+                        #1 GOLD MEDALIST
+                    </span>
+                    <span class="font-mono text-[11px] font-semibold text-vintage-marigoldDark">
+                        @_entries[0].GoldMedals Gold • @_entries[0].SilverMedals Silver
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-vintage-ink">@_entries[0].Handle</h2>
+                    <p class="text-sm text-vintage-plum mt-0.5">@_entries[0].SignatureSolution</p>
+                </div>
+                <div class="font-mono text-3xl font-extrabold text-vintage-marigoldDark">
+                    @($"{_entries[0].OverkillScore:0.0}") <span class="text-xs font-medium text-vintage-plum">Overkill Index</span>
+                </div>
+            </div>
+
+            @* #3 Bronze *@
+            <div class="vintage-card rounded-2xl p-6 space-y-3 order-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-vintage-coral/15 text-vintage-coralDark border border-vintage-coral/40">
+                        #3 BRONZE
+                    </span>
+                    <span class="font-mono text-[11px] text-vintage-muted">
+                        @_entries[2].GoldMedals Gold • @_entries[2].BronzeMedals Bronze
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-xl font-extrabold text-vintage-ink">@_entries[2].Handle</h2>
+                    <p class="text-xs text-vintage-plum mt-0.5">@_entries[2].SignatureSolution</p>
+                </div>
+                <div class="font-mono text-2xl font-extrabold text-vintage-coralDark">
+                    @($"{_entries[2].OverkillScore:0.0}") <span class="text-xs font-medium text-vintage-muted">Overkill Index</span>
+                </div>
+            </div>
+        </section>
+    }
+
+    @* Full Ranked Standings Table *@
+    <section class="vintage-card rounded-2xl p-5 sm:p-6 overflow-x-auto">
+        <table class="w-full text-left border-separate border-spacing-y-2 min-w-[640px]">
+            <thead>
+                <tr class="font-mono text-[11px] uppercase tracking-wider text-vintage-muted">
+                    <th class="px-4 py-2">Rank</th>
+                    <th class="px-4 py-2">Athlete</th>
+                    <th class="px-4 py-2">Signature Absurdity</th>
+                    <th class="px-4 py-2">Avg Cloud Bill</th>
+                    <th class="px-4 py-2 text-right">Overkill Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in _entries)
+                {
+                    <tr class="bg-vintage-cardInner text-sm">
+                        <td class="px-4 py-3.5 rounded-l-xl font-mono font-bold text-vintage-sageDark">
+                            #@row.Rank.ToString("00")
+                        </td>
+                        <td class="px-4 py-3.5">
+                            <div class="font-bold text-vintage-ink">@row.Handle</div>
+                            <div class="text-xs text-vintage-muted">@row.DisplayName</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-vintage-plum">@row.SignatureSolution</td>
+                        <td class="px-4 py-3.5 font-mono font-semibold text-vintage-marigoldDark">$@row.AvgMonthlyCloudCost/mo</td>
+                        <td class="px-4 py-3.5 rounded-r-xl text-right font-mono font-extrabold text-vintage-ink">
+                            @($"{row.OverkillScore:0.0}")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+</div>
+
+@code {
+    private IReadOnlyList<LeaderboardEntry> _entries = Array.Empty<LeaderboardEntry>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _entries = await OlympicsService.GetLeaderboardAsync();
+    }
+}
