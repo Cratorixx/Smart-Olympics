@@ -7,8 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Register Smart Olympics services (Singleton for shared live demo state across navigation)
-builder.Services.AddSingleton<IAiJudgeService, OverkillAiJudgeService>();
+// Register Smart Olympics competition service (Singleton for shared live state across pages)
 builder.Services.AddSingleton<ISmartOlympicsService, SmartOlympicsService>();
 
 var app = builder.Build();
