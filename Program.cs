@@ -23,8 +23,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Register Smart Olympics competition service (Singleton for shared live state across pages)
+// Register Smart Olympics competition service & self-hosted ML.NET AI Judge
 builder.Services.AddSingleton<ISmartOlympicsService, SmartOlympicsService>();
+builder.Services.AddSingleton<IAiJudgeService, MlNetAiJudgeService>();
 
 var app = builder.Build();
 

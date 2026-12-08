@@ -1,5 +1,6 @@
 @page "/judging"
 @inject ISmartOlympicsService OlympicsService
+@inject IAiJudgeService AiJudge
 
 <PageTitle>Judging Hall — Smart Olympics</PageTitle>
 
@@ -115,15 +116,55 @@
                 </div>
             </div>
 
-            @* Right: Peer Scoring Sliders *@
+            @* Right: Peer Scoring Sliders + Trained ML.NET AI Judge *@
             <aside class="lg:col-span-5 vintage-card rounded-2xl p-6 space-y-5">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <h2 class="font-mono text-xs font-bold tracking-wider uppercase text-vintage-coralDark">
                         Cast Your Peer Score
                     </h2>
                     <span class="font-mono text-lg font-extrabold text-vintage-ink">
                         @($"{_score.WeightedScore:0.0}") <span class="text-xs font-normal text-vintage-muted">/ 100</span>
                     </span>
+                </div>
+
+                @* Trained ML.NET AI Judge Panel *@
+                <div class="rounded-xl p-4 bg-vintage-cardInner border border-vintage-border space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-mono text-[11px] font-bold uppercase tracking-wider text-vintage-sageDark">
+                                AI Judge Assistant (ML.NET)
+                            </div>
+                            <p class="text-[11px] text-vintage-muted">
+                                Self-hosted trained model — predicts scores &amp; detects overly simple code.
+                            </p>
+                        </div>
+                        <button type="button"
+                                disabled="@_isRunningAi"
+                                @onclick="RunAiJudgeAsync"
+                                class="px-3.5 py-2 rounded-xl bg-vintage-plum hover:bg-vintage-ink disabled:opacity-60 text-vintage-cream font-mono text-xs font-bold shrink-0 transition-colors">
+                            @(_isRunningAi ? "Judging..." : "Ask AI Judge")
+                        </button>
+                    </div>
+
+                    @if (_aiEvaluation is not null)
+                    {
+                        <div class="rounded-lg p-3.5 border space-y-2 @(_aiEvaluation.RecommendFlagTooSimple ? "bg-vintage-coral/12 border-vintage-coral/50" : "bg-vintage-sage/20 border-vintage-sageDark/50")">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-mono text-[10px] font-bold uppercase @(_aiEvaluation.RecommendFlagTooSimple ? "text-vintage-coralDark" : "text-vintage-sageDark")">
+                                    @_aiEvaluation.VerdictLabel
+                                </span>
+                                <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-vintage-card text-vintage-ink border border-vintage-border">
+                                    @_aiEvaluation.ConfidencePercent% CONFIDENCE
+                                </span>
+                            </div>
+                            <p class="text-xs text-vintage-ink leading-relaxed">
+                                @_aiEvaluation.Critique
+                            </p>
+                            <div class="font-mono text-[10px] text-vintage-muted">
+                                @_aiEvaluation.ModelInfo • Sliders auto-filled
+                            </div>
+                        </div>
+                    }
                 </div>
 
                 <div class="space-y-4">
@@ -186,6 +227,8 @@
     private string _customRoast = string.Empty;
     private string? _statusMessage;
     private bool _statusIsWarning;
+    private AiJudgeEvaluation? _aiEvaluation;
+    private bool _isRunningAi;
 
     protected override async Task OnInitializedAsync() => await RefreshQueueAsync();
 
@@ -195,6 +238,7 @@
         _activeSubmission = _queue.FirstOrDefault();
         _score = new PeerScoreInput();
         _customRoast = string.Empty;
+        _aiEvaluation = null;
     }
 
     private void SelectSubmission(SubmissionItem item)
@@ -202,6 +246,30 @@
         _activeSubmission = item;
         _score = new PeerScoreInput();
         _customRoast = string.Empty;
+        _aiEvaluation = null;
+    }
+
+    private async Task RunAiJudgeAsync()
+    {
+        if (_activeSubmission is null || _isRunningAi) return;
+        _isRunningAi = true;
+        try
+        {
+            _aiEvaluation = await AiJudge.EvaluateSubmissionAsync(_activeSubmission);
+            _score.UnnecessaryComplexity = _aiEvaluation.UnnecessaryComplexity;
+            _score.ArchitecturalAbsurdity = _aiEvaluation.ArchitecturalAbsurdity;
+            _score.ActuallyWorks = _aiEvaluation.ActuallyWorks;
+            _score.SatiricalPresentation = _aiEvaluation.SatiricalPresentation;
+
+            if (_aiEvaluation.RecommendFlagTooSimple && string.IsNullOrWhiteSpace(_customRoast))
+            {
+                _customRoast = _aiEvaluation.Critique;
+            }
+        }
+        finally
+        {
+            _isRunningAi = false;
+        }
     }
 
     private async Task ApproveAsync()
