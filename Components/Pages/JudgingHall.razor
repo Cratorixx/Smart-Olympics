@@ -253,6 +253,8 @@
     {
         if (_activeSubmission is null || _isRunningAi) return;
         _isRunningAi = true;
+        await InvokeAsync(StateHasChanged);
+        await Task.Yield();
         try
         {
             _aiEvaluation = await AiJudge.EvaluateSubmissionAsync(_activeSubmission);
