@@ -4,6 +4,7 @@ namespace SmartOlympics.Services;
 
 public class SmartOlympicsService : ISmartOlympicsService
 {
+    private readonly object _sync = new();
     private readonly List<AnnouncementItem> _announcements;
     private readonly List<ChallengeItem> _challenges;
     private readonly List<SubmissionItem> _submissions;
@@ -301,12 +302,18 @@ public class SmartOlympicsService : ISmartOlympicsService
 
     public Task<IReadOnlyList<TelemetryMetric>> GetTelemetryMetricsAsync()
     {
+        int shameCount;
+        lock (_sync)
+        {
+            shameCount = _shameEntries.Count;
+        }
+
         IReadOnlyList<TelemetryMetric> metrics = new List<TelemetryMetric>
         {
             new("14,820", "Avg. Lines of Code for \"Hello World\"", "sage"),
             new("$4,920/mo", "Peak Cloud Bill for an Even/Odd Checker", "marigold"),
             new("99.4%", "Highest Recorded Overkill Index", "coral"),
-            new((315 + _shameEntries.Count).ToString(), "Disqualifications for \"Being Reasonable\"", "coral")
+            new((315 + shameCount).ToString(), "Disqualifications for \"Being Reasonable\"", "coral")
         };
         return Task.FromResult(metrics);
     }
@@ -341,11 +348,16 @@ public class SmartOlympicsService : ISmartOlympicsService
     public Task<ChallengeItem?> GetChallengeByIdAsync(string id) =>
         Task.FromResult(_challenges.FirstOrDefault(c => c.Id.Equals(id, StringComparison.OrdinalIgnoreCase)));
 
-    public Task<IReadOnlyList<SubmissionItem>> GetJudgingQueueAsync() =>
-        Task.FromResult<IReadOnlyList<SubmissionItem>>(
-            _submissions.Where(s => s.Status == SubmissionStatus.PendingReview)
-                        .OrderByDescending(s => s.SubmittedAt)
-                        .ToList());
+    public Task<IReadOnlyList<SubmissionItem>> GetJudgingQueueAsync()
+    {
+        lock (_sync)
+        {
+            return Task.FromResult<IReadOnlyList<SubmissionItem>>(
+                _submissions.Where(s => s.Status == SubmissionStatus.PendingReview)
+                            .OrderByDescending(s => s.SubmittedAt)
+                            .ToList());
+        }
+    }
 
     public Task<SubmissionItem> SubmitSolutionAsync(SubmissionFormModel form)
     {
@@ -356,117 +368,148 @@ public class SmartOlympicsService : ISmartOlympicsService
             .Take(8)
             .ToList();
 
-        var item = new SubmissionItem
+        lock (_sync)
         {
-            Id = $"sub-{Random.Shared.Next(200, 9999)}",
-            ChallengeId = challenge.Id,
-            ChallengeCode = challenge.Code,
-            ChallengeTitle = challenge.Title,
-            Title = form.Title.Trim(),
-            AuthorHandle = _profile.Handle,
-            Summary = form.Justification.Length > 170
-                ? form.Justification[..170].TrimEnd() + "..."
-                : form.Justification.Trim(),
-            Justification = form.Justification.Trim(),
-            TechStack = tags.Count > 0 ? tags : new List<string> { "Microservices", "YAML" },
-            RepoUrl = form.RepoUrl.Trim(),
-            EstimatedMonthlyCloudBill = form.EstimatedMonthlyCloudBill,
-            SubmittedAt = DateTime.Now,
-            Status = SubmissionStatus.PendingReview,
-            PeerOverkillScore = 0,
-            PeerVotesCount = 0
-        };
+            var item = new SubmissionItem
+            {
+                Id = $"sub-{Random.Shared.Next(200, 9999)}",
+                ChallengeId = challenge.Id,
+                ChallengeCode = challenge.Code,
+                ChallengeTitle = challenge.Title,
+                Title = form.Title.Trim(),
+                AuthorHandle = _profile.Handle,
+                Summary = form.Justification.Length > 170
+                    ? form.Justification[..170].TrimEnd() + "..."
+                    : form.Justification.Trim(),
+                Justification = form.Justification.Trim(),
+                TechStack = tags.Count > 0 ? tags : new List<string> { "Microservices", "YAML" },
+                RepoUrl = form.RepoUrl.Trim(),
+                EstimatedMonthlyCloudBill = form.EstimatedMonthlyCloudBill,
+                SubmittedAt = DateTime.Now,
+                Status = SubmissionStatus.PendingReview,
+                PeerOverkillScore = 0,
+                PeerVotesCount = 0
+            };
 
-        _submissions.Insert(0, item);
-        return Task.FromResult(item);
+            _submissions.Insert(0, item);
+            return Task.FromResult(item);
+        }
     }
 
     public Task<bool> ScoreSubmissionAsync(string submissionId, PeerScoreInput score)
     {
-        var sub = _submissions.FirstOrDefault(s => s.Id == submissionId);
-        if (sub is null) return Task.FromResult(false);
-
-        var newWeighted = score.WeightedScore;
-        if (sub.PeerVotesCount == 0)
+        lock (_sync)
         {
-            sub.PeerOverkillScore = newWeighted;
+            var sub = _submissions.FirstOrDefault(s => s.Id == submissionId);
+            if (sub is null) return Task.FromResult(false);
+
+            var newWeighted = score.WeightedScore;
+            if (sub.PeerVotesCount == 0)
+            {
+                sub.PeerOverkillScore = newWeighted;
+            }
+            else
+            {
+                sub.PeerOverkillScore = Math.Round(
+                    ((sub.PeerOverkillScore * sub.PeerVotesCount) + newWeighted) / (sub.PeerVotesCount + 1), 1);
+            }
+
+            sub.PeerVotesCount++;
+            sub.Status = SubmissionStatus.Approved;
+            sub.AwardedMedal = sub.PeerOverkillScore switch
+            {
+                >= 92 => "GOLD MEDAL",
+                >= 82 => "SILVER MEDAL",
+                _ => "BRONZE MEDAL"
+            };
+
+            return Task.FromResult(true);
         }
-        else
-        {
-            sub.PeerOverkillScore = Math.Round(
-                ((sub.PeerOverkillScore * sub.PeerVotesCount) + newWeighted) / (sub.PeerVotesCount + 1), 1);
-        }
-
-        sub.PeerVotesCount++;
-        sub.Status = SubmissionStatus.Approved;
-        sub.AwardedMedal = sub.PeerOverkillScore switch
-        {
-            >= 92 => "GOLD MEDAL",
-            >= 82 => "SILVER MEDAL",
-            _ => "BRONZE MEDAL"
-        };
-
-        return Task.FromResult(true);
     }
 
     public Task<ShameEntry?> FlagTooSimpleAsync(string submissionId, string? customRoast = null)
     {
-        var sub = _submissions.FirstOrDefault(s => s.Id == submissionId);
-        if (sub is null) return Task.FromResult<ShameEntry?>(null);
-
-        sub.Status = SubmissionStatus.HallOfShame;
-        sub.AwardedMedal = "DISQUALIFIED";
-
-        var shame = new ShameEntry
+        lock (_sync)
         {
-            Id = $"shame-{Random.Shared.Next(100, 9999)}",
-            Badge = "FLAGGED: TOO SIMPLE",
-            AuthorHandle = sub.AuthorHandle,
-            ChallengeCode = sub.ChallengeCode,
-            OffendingTitle = sub.Title,
-            JudgeRoast = string.IsNullOrWhiteSpace(customRoast)
-                ? "Peer judges unanimously ruled this architecture dangerously practical and suspiciously maintainable. Sent directly to the Hall of Shame."
-                : customRoast.Trim(),
-            RespectsPaid = 1,
-            DisqualifiedAt = DateTime.Now
-        };
+            var sub = _submissions.FirstOrDefault(s => s.Id == submissionId);
+            if (sub is null) return Task.FromResult<ShameEntry?>(null);
 
-        _shameEntries.Insert(0, shame);
-        if (sub.AuthorHandle.Equals(_profile.Handle, StringComparison.OrdinalIgnoreCase))
-        {
-            _profile.ShameStrikes++;
+            sub.Status = SubmissionStatus.HallOfShame;
+            sub.AwardedMedal = "DISQUALIFIED";
+
+            var shame = new ShameEntry
+            {
+                Id = $"shame-{Random.Shared.Next(100, 9999)}",
+                Badge = "FLAGGED: TOO SIMPLE",
+                AuthorHandle = sub.AuthorHandle,
+                ChallengeCode = sub.ChallengeCode,
+                OffendingTitle = sub.Title,
+                JudgeRoast = string.IsNullOrWhiteSpace(customRoast)
+                    ? "Peer judges unanimously ruled this architecture dangerously practical and suspiciously maintainable. Sent directly to the Hall of Shame."
+                    : customRoast.Trim(),
+                RespectsPaid = 1,
+                DisqualifiedAt = DateTime.Now
+            };
+
+            _shameEntries.Insert(0, shame);
+            if (sub.AuthorHandle.Equals(_profile.Handle, StringComparison.OrdinalIgnoreCase))
+            {
+                _profile.ShameStrikes++;
+            }
+
+            return Task.FromResult<ShameEntry?>(shame);
         }
-
-        return Task.FromResult<ShameEntry?>(shame);
     }
 
     public Task<IReadOnlyList<LeaderboardEntry>> GetLeaderboardAsync() =>
         Task.FromResult<IReadOnlyList<LeaderboardEntry>>(_leaderboard.OrderBy(e => e.Rank).ToList());
 
-    public Task<IReadOnlyList<ShameEntry>> GetHallOfShameAsync() =>
-        Task.FromResult<IReadOnlyList<ShameEntry>>(_shameEntries.OrderByDescending(s => s.DisqualifiedAt).ToList());
+    public Task<IReadOnlyList<ShameEntry>> GetHallOfShameAsync()
+    {
+        lock (_sync)
+        {
+            return Task.FromResult<IReadOnlyList<ShameEntry>>(_shameEntries.OrderByDescending(s => s.DisqualifiedAt).ToList());
+        }
+    }
 
     public Task<int> PayRespectsAsync(string shameId)
     {
-        var entry = _shameEntries.FirstOrDefault(s => s.Id == shameId);
-        if (entry is null) return Task.FromResult(0);
-        entry.RespectsPaid++;
-        return Task.FromResult(entry.RespectsPaid);
+        lock (_sync)
+        {
+            var entry = _shameEntries.FirstOrDefault(s => s.Id == shameId);
+            if (entry is null) return Task.FromResult(0);
+            entry.RespectsPaid++;
+            return Task.FromResult(entry.RespectsPaid);
+        }
     }
 
-    public Task<UserProfileModel> GetUserProfileAsync() => Task.FromResult(_profile);
+    public Task<UserProfileModel> GetUserProfileAsync()
+    {
+        lock (_sync)
+        {
+            return Task.FromResult(_profile);
+        }
+    }
 
-    public Task<IReadOnlyList<SubmissionItem>> GetUserSubmissionsAsync() =>
-        Task.FromResult<IReadOnlyList<SubmissionItem>>(
-            _submissions.Where(s => s.AuthorHandle.Equals(_profile.Handle, StringComparison.OrdinalIgnoreCase))
-                        .OrderByDescending(s => s.SubmittedAt)
-                        .ToList());
+    public Task<IReadOnlyList<SubmissionItem>> GetUserSubmissionsAsync()
+    {
+        lock (_sync)
+        {
+            return Task.FromResult<IReadOnlyList<SubmissionItem>>(
+                _submissions.Where(s => s.AuthorHandle.Equals(_profile.Handle, StringComparison.OrdinalIgnoreCase))
+                            .OrderByDescending(s => s.SubmittedAt)
+                            .ToList());
+        }
+    }
 
     public Task<UserProfileModel> UpdateUserProfileAsync(ProfileEditModel edit)
     {
-        _profile.DisplayName = edit.DisplayName.Trim();
-        _profile.Title = edit.Title.Trim();
-        _profile.Bio = edit.Bio.Trim();
-        return Task.FromResult(_profile);
+        lock (_sync)
+        {
+            _profile.DisplayName = edit.DisplayName.Trim();
+            _profile.Title = edit.Title.Trim();
+            _profile.Bio = edit.Bio.Trim();
+            return Task.FromResult(_profile);
+        }
     }
 }

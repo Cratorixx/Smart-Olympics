@@ -1,0 +1,11 @@
+bin/
+obj/
+node_modules/
+.git/
+.gitignore
+.vs/
+*.user
+*.suo
+*.cache
+.DS_Store
+Thumbs.db

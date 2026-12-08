@@ -9,7 +9,7 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
 
-  <Target Name="BuildTailwind" BeforeTargets="Build">
+  <Target Name="BuildTailwind" BeforeTargets="Build" Condition="'$(SkipTailwind)' != 'true'">
     <Exec Command="npm run build:css" />
   </Target>
 
