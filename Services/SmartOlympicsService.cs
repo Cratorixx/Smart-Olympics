@@ -461,6 +461,15 @@ public class SmartOlympicsService : ISmartOlympicsService
         }
     }
 
+    public Task<bool> DeleteSubmissionAsync(string submissionId)
+    {
+        lock (_sync)
+        {
+            var removed = _submissions.RemoveAll(s => s.Id == submissionId);
+            return Task.FromResult(removed > 0);
+        }
+    }
+
     public Task<IReadOnlyList<LeaderboardEntry>> GetLeaderboardAsync() =>
         Task.FromResult<IReadOnlyList<LeaderboardEntry>>(_leaderboard.OrderBy(e => e.Rank).ToList());
 

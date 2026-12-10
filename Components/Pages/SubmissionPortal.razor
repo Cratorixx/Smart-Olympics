@@ -15,6 +15,14 @@
         </p>
     </header>
 
+    @if (!string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="rounded-xl px-5 py-3.5 bg-vintage-coral/15 border border-vintage-coral/50 text-vintage-coralDark text-sm font-semibold flex items-center justify-between gap-3">
+            <span>@_errorMessage</span>
+            <button type="button" @onclick="() => _errorMessage = null" class="text-lg leading-none font-bold">×</button>
+        </div>
+    }
+
     @if (_submittedItem is not null)
     {
         <div class="rounded-2xl p-6 bg-vintage-sage/25 border-2 border-vintage-sageDark space-y-4">
@@ -103,8 +111,9 @@
                 <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
                     <span class="font-mono text-xs text-vintage-muted">Submitting as <strong>@@byte_alchemist</strong></span>
                     <button type="submit"
-                            class="px-6 py-3 rounded-xl bg-vintage-coral hover:bg-vintage-coralDark text-white font-semibold text-sm shadow-vintage-coral transition-colors">
-                        Launch to Judging Hall →
+                            disabled="@_isSubmitting"
+                            class="px-6 py-3 rounded-xl bg-vintage-coral hover:bg-vintage-coralDark disabled:opacity-60 text-white font-semibold text-sm shadow-vintage-coral transition-colors">
+                        @(_isSubmitting ? "Submitting..." : "Launch to Judging Hall →")
                     </button>
                 </div>
             </EditForm>
@@ -163,6 +172,8 @@
     private IReadOnlyList<ChallengeItem> _challenges = Array.Empty<ChallengeItem>();
     private SubmissionFormModel _form = new();
     private SubmissionItem? _submittedItem;
+    private bool _isSubmitting;
+    private string? _errorMessage;
 
     private List<string> ParsedTags => string.IsNullOrWhiteSpace(_form.TechStackCsv)
         ? new List<string>()
@@ -170,17 +181,38 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _challenges = await OlympicsService.GetChallengesAsync();
-        if (!string.IsNullOrWhiteSpace(ChallengeId) && _challenges.Any(c => c.Id == ChallengeId))
+        try
         {
-            _form.ChallengeId = ChallengeId;
+            _challenges = await OlympicsService.GetChallengesAsync();
+            if (!string.IsNullOrWhiteSpace(ChallengeId) && _challenges.Any(c => c.Id == ChallengeId))
+            {
+                _form.ChallengeId = ChallengeId;
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
         }
     }
 
     private async Task HandleSubmitAsync()
     {
-        _submittedItem = await OlympicsService.SubmitSolutionAsync(_form);
-        _form = new SubmissionFormModel { ChallengeId = _form.ChallengeId };
+        if (_isSubmitting) return;
+        _isSubmitting = true;
+        _errorMessage = null;
+        try
+        {
+            _submittedItem = await OlympicsService.SubmitSolutionAsync(_form);
+            _form = new SubmissionFormModel { ChallengeId = _form.ChallengeId };
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
     }
 
     private void ResetForm() => _submittedItem = null;

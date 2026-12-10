@@ -23,8 +23,19 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Register Smart Olympics competition service & self-hosted ML.NET AI Judge
-builder.Services.AddSingleton<ISmartOlympicsService, SmartOlympicsService>();
+// Register Smart Olympics data service (Supabase PostgreSQL when env vars are set, in-memory fallback otherwise)
+var supabaseUrl = Environment.GetEnvironmentVariable("SUPABASE_URL") ?? builder.Configuration["Supabase:Url"];
+var supabaseAnonKey = Environment.GetEnvironmentVariable("SUPABASE_ANON_KEY") ?? builder.Configuration["Supabase:AnonKey"];
+
+if (!string.IsNullOrWhiteSpace(supabaseUrl) && !string.IsNullOrWhiteSpace(supabaseAnonKey))
+{
+    builder.Services.AddHttpClient<ISmartOlympicsService, SupabaseSmartOlympicsService>();
+}
+else
+{
+    builder.Services.AddSingleton<ISmartOlympicsService, SmartOlympicsService>();
+}
+
 builder.Services.AddSingleton<IAiJudgeService, MlNetAiJudgeService>();
 
 var app = builder.Build();

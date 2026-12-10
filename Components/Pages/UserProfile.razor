@@ -3,9 +3,32 @@
 
 <PageTitle>Athlete Profile — Smart Olympics</PageTitle>
 
-@if (_profile is not null)
+@if (_isLoading)
+{
+    <div class="vintage-card rounded-2xl p-10 text-center space-y-2">
+        <p class="font-mono text-xs font-bold uppercase tracking-wider text-vintage-sageDark">Loading Athlete Dossier...</p>
+        <p class="text-xs text-vintage-muted">Syncing your profile and submissions from the database.</p>
+    </div>
+}
+else if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="rounded-2xl p-6 bg-vintage-coral/15 border border-vintage-coral/50 text-vintage-coralDark space-y-3">
+        <p class="font-bold text-sm">@_errorMessage</p>
+        <button type="button" @onclick="LoadProfileAsync" class="px-4 py-2 rounded-xl bg-vintage-coral text-white text-xs font-semibold">
+            Retry
+        </button>
+    </div>
+}
+else if (_profile is not null)
 {
     <div class="space-y-8">
+        @if (!string.IsNullOrEmpty(_actionNotice))
+        {
+            <div class="rounded-xl px-5 py-3 bg-vintage-sage/25 border border-vintage-sageDark/50 text-vintage-ink text-sm font-semibold flex items-center justify-between gap-3">
+                <span>@_actionNotice</span>
+                <button type="button" @onclick="() => _actionNotice = null" class="font-bold text-lg leading-none">×</button>
+            </div>
+        }
         @* Athlete Profile Header *@
         <section class="vintage-card rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="flex flex-col sm:flex-row sm:items-center gap-5">
@@ -118,13 +141,19 @@
                             <span class="font-semibold text-sm text-vintage-ink">@sub.Title</span>
                         </div>
 
-                        <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+                        <div class="flex flex-wrap items-center gap-3 font-mono text-xs shrink-0">
                             <span class="text-vintage-plum">
                                 @(sub.PeerVotesCount > 0 ? $"Score: {sub.PeerOverkillScore:0.0}" : "In Judging Queue")
                             </span>
                             <span class="px-2.5 py-1 rounded-full font-bold @GetStatusBadge(sub.Status)">
                                 @(sub.AwardedMedal ?? "PENDING")
                             </span>
+                            <button type="button"
+                                    disabled="@(_deletingId == sub.Id)"
+                                    @onclick="() => DeleteSubmissionAsync(sub)"
+                                    class="px-2.5 py-1 rounded-lg bg-vintage-coral/15 hover:bg-vintage-coral/25 border border-vintage-coral/40 text-vintage-coralDark font-bold disabled:opacity-50 transition-colors">
+                                @(_deletingId == sub.Id ? "Deleting..." : "Delete")
+                            </button>
                         </div>
                     </div>
                 }
@@ -138,15 +167,33 @@
     private IReadOnlyList<SubmissionItem> _mySubmissions = Array.Empty<SubmissionItem>();
     private ProfileEditModel _editModel = new();
     private bool _isEditing;
+    private bool _isLoading = true;
+    private bool _isSaving;
+    private string? _deletingId;
+    private string? _errorMessage;
+    private string? _actionNotice;
     private int _totalCloudBill;
 
     protected override async Task OnInitializedAsync() => await LoadProfileAsync();
 
     private async Task LoadProfileAsync()
     {
-        _profile = await OlympicsService.GetUserProfileAsync();
-        _mySubmissions = await OlympicsService.GetUserSubmissionsAsync();
-        _totalCloudBill = _mySubmissions.Sum(s => s.EstimatedMonthlyCloudBill);
+        _isLoading = true;
+        _errorMessage = null;
+        try
+        {
+            _profile = await OlympicsService.GetUserProfileAsync();
+            _mySubmissions = await OlympicsService.GetUserSubmissionsAsync();
+            _totalCloudBill = _mySubmissions.Sum(s => s.EstimatedMonthlyCloudBill);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private void OpenEdit()
@@ -166,9 +213,48 @@
 
     private async Task SaveProfileAsync()
     {
-        await OlympicsService.UpdateUserProfileAsync(_editModel);
-        _isEditing = false;
-        await LoadProfileAsync();
+        if (_isSaving) return;
+        _isSaving = true;
+        _errorMessage = null;
+        try
+        {
+            await OlympicsService.UpdateUserProfileAsync(_editModel);
+            _isEditing = false;
+            _actionNotice = "Profile updated and saved to database.";
+            await LoadProfileAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task DeleteSubmissionAsync(SubmissionItem sub)
+    {
+        if (_deletingId is not null) return;
+        _deletingId = sub.Id;
+        _errorMessage = null;
+        try
+        {
+            var deleted = await OlympicsService.DeleteSubmissionAsync(sub.Id);
+            if (deleted)
+            {
+                _actionNotice = $"Deleted submission \"{sub.Title}\".";
+                await LoadProfileAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _deletingId = null;
+        }
     }
 
     private static string GetStatusBadge(SubmissionStatus status) => status switch

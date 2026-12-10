@@ -14,7 +14,21 @@
         </p>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    @if (_isLoading)
+    {
+        <div class="vintage-card rounded-2xl p-10 text-center space-y-2">
+            <p class="font-mono text-xs font-bold uppercase tracking-wider text-vintage-coralDark">Loading Disqualification Archive...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="rounded-xl px-5 py-3.5 bg-vintage-coral/15 border border-vintage-coral/50 text-vintage-coralDark text-sm font-semibold">
+            @_errorMessage
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         @foreach (var entry in _entries)
         {
             <article class="rounded-2xl p-6 bg-vintage-coral/10 border-2 border-vintage-coral/40 shadow-vintage-card flex flex-col justify-between gap-5">
@@ -48,19 +62,42 @@
                 </div>
             </article>
         }
-    </div>
+        </div>
+    }
 </div>
 
 @code {
     private IReadOnlyList<ShameEntry> _entries = Array.Empty<ShameEntry>();
+    private bool _isLoading = true;
+    private string? _errorMessage;
 
     protected override async Task OnInitializedAsync()
     {
-        _entries = await OlympicsService.GetHallOfShameAsync();
+        _isLoading = true;
+        _errorMessage = null;
+        try
+        {
+            _entries = await OlympicsService.GetHallOfShameAsync();
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private async Task PressFAsync(ShameEntry entry)
     {
-        await OlympicsService.PayRespectsAsync(entry.Id);
+        try
+        {
+            entry.RespectsPaid = await OlympicsService.PayRespectsAsync(entry.Id);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = ex.Message;
+        }
     }
 }

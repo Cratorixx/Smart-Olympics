@@ -14,6 +14,7 @@ public interface ISmartOlympicsService
     Task<SubmissionItem> SubmitSolutionAsync(SubmissionFormModel form);
     Task<bool> ScoreSubmissionAsync(string submissionId, PeerScoreInput score);
     Task<ShameEntry?> FlagTooSimpleAsync(string submissionId, string? customRoast = null);
+    Task<bool> DeleteSubmissionAsync(string submissionId);
 
     Task<IReadOnlyList<LeaderboardEntry>> GetLeaderboardAsync();
     Task<IReadOnlyList<ShameEntry>> GetHallOfShameAsync();

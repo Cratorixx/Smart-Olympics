@@ -29,7 +29,14 @@
         </div>
     }
 
-    @if (_queue.Count == 0)
+    @if (_isLoading)
+    {
+        <div class="vintage-card rounded-2xl p-12 text-center space-y-2">
+            <p class="font-mono text-xs font-bold uppercase tracking-wider text-vintage-sageDark">Loading Judging Queue...</p>
+            <p class="text-xs text-vintage-muted">Fetching pending submissions from the database.</p>
+        </div>
+    }
+    else if (_queue.Count == 0)
     {
         <div class="vintage-card rounded-2xl p-12 text-center space-y-4">
             <h2 class="text-2xl font-extrabold text-vintage-ink">All Submissions Judged!</h2>
@@ -229,16 +236,31 @@
     private bool _statusIsWarning;
     private AiJudgeEvaluation? _aiEvaluation;
     private bool _isRunningAi;
+    private bool _isLoading = true;
+    private bool _isBusy;
 
     protected override async Task OnInitializedAsync() => await RefreshQueueAsync();
 
     private async Task RefreshQueueAsync()
     {
-        _queue = await OlympicsService.GetJudgingQueueAsync();
-        _activeSubmission = _queue.FirstOrDefault();
-        _score = new PeerScoreInput();
-        _customRoast = string.Empty;
-        _aiEvaluation = null;
+        _isLoading = true;
+        try
+        {
+            _queue = await OlympicsService.GetJudgingQueueAsync();
+            _activeSubmission = _queue.FirstOrDefault();
+            _score = new PeerScoreInput();
+            _customRoast = string.Empty;
+            _aiEvaluation = null;
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = ex.Message;
+            _statusIsWarning = true;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private void SelectSubmission(SubmissionItem item)
@@ -276,22 +298,48 @@
 
     private async Task ApproveAsync()
     {
-        if (_activeSubmission is null) return;
-        var title = _activeSubmission.Title;
-        var finalScore = _score.WeightedScore;
-        await OlympicsService.ScoreSubmissionAsync(_activeSubmission.Id, _score);
-        _statusMessage = $"Approved \"{title}\" with a weighted overkill score of {finalScore:0.0} / 100!";
-        _statusIsWarning = false;
-        await RefreshQueueAsync();
+        if (_activeSubmission is null || _isBusy) return;
+        _isBusy = true;
+        try
+        {
+            var title = _activeSubmission.Title;
+            var finalScore = _score.WeightedScore;
+            await OlympicsService.ScoreSubmissionAsync(_activeSubmission.Id, _score);
+            _statusMessage = $"Approved \"{title}\" with a weighted overkill score of {finalScore:0.0} / 100!";
+            _statusIsWarning = false;
+            await RefreshQueueAsync();
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = ex.Message;
+            _statusIsWarning = true;
+        }
+        finally
+        {
+            _isBusy = false;
+        }
     }
 
     private async Task FlagTooSimpleAsync()
     {
-        if (_activeSubmission is null) return;
-        var title = _activeSubmission.Title;
-        await OlympicsService.FlagTooSimpleAsync(_activeSubmission.Id, _customRoast);
-        _statusMessage = $"Banished \"{title}\" to the Hall of Shame for being suspiciously simple!";
-        _statusIsWarning = true;
-        await RefreshQueueAsync();
+        if (_activeSubmission is null || _isBusy) return;
+        _isBusy = true;
+        try
+        {
+            var title = _activeSubmission.Title;
+            await OlympicsService.FlagTooSimpleAsync(_activeSubmission.Id, _customRoast);
+            _statusMessage = $"Banished \"{title}\" to the Hall of Shame for being suspiciously simple!";
+            _statusIsWarning = true;
+            await RefreshQueueAsync();
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = ex.Message;
+            _statusIsWarning = true;
+        }
+        finally
+        {
+            _isBusy = false;
+        }
     }
 }
